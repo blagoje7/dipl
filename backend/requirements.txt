@@ -1,8 +1,0 @@
-fastapi
-uvicorn[standard]
-pydantic
-sqlalchemy
-
-pytest
-httpx
-ruff        # dead-code checking only; see ruff.toml
