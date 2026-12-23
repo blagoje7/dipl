@@ -1,0 +1,114 @@
+---
+// Shared page layout: dark themed header with brand + content slot.
+// Every page wraps its content in this layout; global.css carries the
+// whole design system (CSS variables in :root).
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | NetEngineer Basic</title>
+    <!-- Inter for UI, JetBrains Mono for configs/ports (falls back to system fonts offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      // Applied before the first paint, so the page never flashes the
+      // wrong theme. With nothing stored we leave data-theme unset and
+      // the stylesheet falls back to the OS preference.
+      (() => {
+        try {
+          const saved = localStorage.getItem("netengineer-theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {
+          /* private mode / blocked storage — keep the default */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <!-- Minimal network-node logomark -->
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="4" r="2.4" fill="currentColor"></circle>
+            <circle cx="4" cy="15" r="2.4" fill="currentColor"></circle>
+            <circle cx="16" cy="15" r="2.4" fill="currentColor"></circle>
+            <path d="M10 6.4L4.8 12.8M10 6.4l5.2 6.4M6.4 15h7.2" stroke="currentColor" stroke-width="1.4"></path>
+          </svg>
+        </span>
+        NetEngineer
+        <span class="brand-sub">basic edition · network design</span>
+      </a>
+      <button id="theme-toggle" class="theme-toggle" type="button"></button>
+    </header>
+    <main>
+      <slot />
+    </main>
+
+    <script>
+      // Theme toggle. The chosen theme is stored so it survives reloads;
+      // with nothing stored the OS preference wins. React islands listen
+      // for the custom event below (see lib/useTheme.ts).
+      const KEY = "netengineer-theme";
+      const root = document.documentElement;
+      const button = document.getElementById("theme-toggle") as HTMLButtonElement;
+      const prefersLight = window.matchMedia("(prefers-color-scheme: light)");
+
+      function activeTheme(): "light" | "dark" {
+        const explicit = root.dataset.theme;
+        if (explicit === "light" || explicit === "dark") return explicit;
+        return prefersLight.matches ? "light" : "dark";
+      }
+
+      function render() {
+        const theme = activeTheme();
+        // Show the theme you would switch TO, like most apps do.
+        button.textContent = theme === "light" ? "☽" : "☀";
+        button.title = theme === "light" ? "Switch to dark theme" : "Switch to light theme";
+        button.setAttribute("aria-label", button.title);
+      }
+
+      function announce() {
+        window.dispatchEvent(
+          new CustomEvent("netengineer:themechange", { detail: activeTheme() }),
+        );
+      }
+
+      button.addEventListener("click", () => {
+        root.dataset.theme = activeTheme() === "light" ? "dark" : "light";
+        try {
+          localStorage.setItem(KEY, root.dataset.theme);
+        } catch {
+          /* storage blocked — the choice just won't persist */
+        }
+        render();
+        announce();
+      });
+
+      // Follow the OS only while the user has not made an explicit choice
+      prefersLight.addEventListener("change", () => {
+        if (!root.dataset.theme) {
+          render();
+          announce();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

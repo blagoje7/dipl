@@ -1,0 +1,101 @@
+---
+// Landing page: list of saved projects (cards) + "create project" form.
+// Data is fetched client-side so the page works with `astro dev`
+// without SSR configuration.
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Projects">
+  <div class="container">
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">Draw a network, address its ports, cable it — and check that every cable fits.</p>
+
+    <form id="create-form" class="create-form">
+      <input id="project-name" placeholder="New project name…" required />
+      <button type="submit" class="btn-primary">Create project</button>
+      <!-- A project file exported from this tool. -->
+      <label class="btn" for="import-project" title="Open a project exported from NetEngineer">
+        Import project…
+      </label>
+      <input id="import-project" type="file" accept=".json,application/json" hidden />
+    </form>
+
+    <p id="status" class="hint"></p>
+    <ul id="project-list" class="project-grid"></ul>
+  </div>
+</Layout>
+
+<script>
+  import { listProjects, createProject, deleteProject, importProject } from "../lib/api";
+
+  const list = document.getElementById("project-list")!;
+  const status = document.getElementById("status")!;
+  const form = document.getElementById("create-form") as HTMLFormElement;
+  const nameInput = document.getElementById("project-name") as HTMLInputElement;
+
+  /** Render the project list as cards; each card opens the designer. */
+  async function refresh() {
+    try {
+      const projects = await listProjects();
+      list.innerHTML = "";
+      status.textContent = projects.length === 0 ? "No projects yet — create one above." : "";
+      for (const p of projects) {
+        const li = document.createElement("li");
+        li.className = "project-card";
+
+        const link = document.createElement("a");
+        link.className = "card-title";
+        link.href = `/designer?project=${p.id}`;
+        link.textContent = p.name;
+
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        const count = document.createElement("span");
+        count.textContent = `${p.device_count} device${p.device_count === 1 ? "" : "s"}`;
+        const del = document.createElement("button");
+        del.className = "btn-danger-ghost";
+        del.textContent = "Delete";
+        del.onclick = async () => {
+          // TODO: nicer confirmation dialog
+          if (confirm(`Delete project "${p.name}"?`)) {
+            await deleteProject(p.id);
+            refresh();
+          }
+        };
+        meta.append(count, del);
+        li.append(link, meta);
+        list.append(li);
+      }
+    } catch (err) {
+      status.textContent = `Cannot reach the backend API — is it running? (${(err as Error).message})`;
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const project = await createProject(nameInput.value.trim());
+    // Jump straight into the designer for the new project
+    window.location.href = `/designer?project=${project.id}`;
+  });
+
+  // Importing an exported project file. The backend gives the result a
+  // new id, so importing a file taken from this same installation makes
+  // a copy rather than overwriting what it came from.
+  const importInput = document.getElementById("import-project") as HTMLInputElement;
+  importInput.addEventListener("change", async () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    status.textContent = `Reading ${file.name}…`;
+    try {
+      const document_ = JSON.parse(await file.text());
+      const project = await importProject(document_);
+      window.location.href = `/designer?project=${project.id}`;
+    } catch (err) {
+      status.textContent = `Could not import ${file.name}: ${(err as Error).message}`;
+      // Let the same file be chosen again after a failure
+      importInput.value = "";
+    }
+  });
+
+  refresh();
+</script>

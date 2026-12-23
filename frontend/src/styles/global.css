@@ -1,0 +1,2424 @@
+/*
+ * NetEngineer global styles — slate/blue palette in a dark and a light
+ * theme. Every color lives in a CSS variable, so a theme is nothing but
+ * a different set of values for the same names.
+ *
+ * Theme resolution (see Layout.astro):
+ *   1. data-theme="dark" | "light" on <html> — an explicit user choice,
+ *      persisted in localStorage and applied before first paint
+ *   2. otherwise the operating system's prefers-color-scheme
+ *   3. otherwise dark (the values in :root below)
+ */
+
+:root {
+  /* Palette: deep grays with blue undertones + electric blue accent */
+  --bg: #0a0f1c;
+  --surface: #101827;
+  --surface-2: #182238;
+  --surface-3: #1f2c47;
+  --border: #24304d;
+  --border-strong: #33436a;
+  --text: #e6ecf5;
+  --text-dim: #92a2c0;
+  --text-faint: #64748b;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  /* Blurred bars (header, canvas toolbar) sitting over content */
+  --surface-translucent: rgba(16, 24, 39, 0.85);
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --ok: #4ade80;
+
+  /* Role colors (legacy accents; canvas nodes are colored by status) */
+  --role-router: #3b82f6;
+  --role-switch: #22d3ee;
+  --role-firewall: #f87171;
+  --role-server: #fbbf24;
+  --role-endpoint: #4ade80;
+
+  /* Device operational status — the ONLY meaning color carries on the
+     canvas. Vendor is shown as a letter badge, never as a color. */
+  --status-unknown: #64748b;     /* never contacted */
+  --status-active: #4ade80;      /* reachable, config in sync */
+  --status-drift: #fbbf24;       /* reachable, config differs */
+  --status-inactive: #475569;    /* administratively disabled */
+  --status-unreachable: #f87171; /* could not be contacted */
+
+  /* State of one END of a cable, shown where it meets the icon
+     (the Packet Tracer reading: green forwarding, amber not in
+     service, red shut). */
+  --link-up: #4ade80;
+  --link-pending: #fbbf24;
+  --link-down: #f87171;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+/*
+ * Light theme. The same variable names with light values — nothing else
+ * in the stylesheet needs to know which theme is active.
+ *
+ * Note how the neutral statuses invert: on a dark canvas "inactive" is
+ * darker than "unknown" so it recedes into the background; on a light
+ * canvas it must be *lighter* to recede the same way.
+ *
+ * Declared twice on purpose: once for an explicit choice, once for the
+ * OS preference when the user has not chosen (CSS cannot share one
+ * declaration block between a selector and a media query).
+ */
+:root[data-theme="light"] {
+  --bg: #f2f5fa;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --surface-3: #e3e9f3;
+  --border: #d7deeb;
+  --border-strong: #b3bfd4;
+  --text: #14202f;
+  --text-dim: #4b5a78;
+  --text-faint: #6b7a94;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --surface-translucent: rgba(255, 255, 255, 0.85);
+  --danger: #dc2626;
+  --warning: #b45309;
+  --ok: #15803d;
+
+  --role-router: #2563eb;
+  --role-switch: #0e7490;
+  --role-firewall: #dc2626;
+  --role-server: #b45309;
+  --role-endpoint: #15803d;
+
+  --status-unknown: #52607a;
+  --status-active: #15803d;
+  --status-drift: #b45309;
+  --status-inactive: #9aa7bd;
+  --status-unreachable: #dc2626;
+
+  --link-up: #15803d;
+  --link-pending: #b45309;
+  --link-down: #dc2626;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f2f5fa;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --surface-3: #e3e9f3;
+    --border: #d7deeb;
+    --border-strong: #b3bfd4;
+    --text: #14202f;
+    --text-dim: #4b5a78;
+    --text-faint: #6b7a94;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --surface-translucent: rgba(255, 255, 255, 0.85);
+    --danger: #dc2626;
+    --warning: #b45309;
+    --ok: #15803d;
+
+    --role-router: #2563eb;
+    --role-switch: #0e7490;
+    --role-firewall: #dc2626;
+    --role-server: #b45309;
+    --role-endpoint: #15803d;
+
+    --status-unknown: #52607a;
+    --status-active: #15803d;
+    --status-drift: #b45309;
+    --status-inactive: #9aa7bd;
+    --status-unreachable: #dc2626;
+
+    --link-up: #15803d;
+    --link-pending: #b45309;
+    --link-down: #dc2626;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(59, 130, 246, 0.08), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0; /* allow children to size within the viewport */
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+a {
+  color: var(--accent-hover);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------- header */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 20px;
+  background: var(--surface-translucent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-mark {
+  color: var(--accent);
+  display: flex;
+}
+
+.brand-sub {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 10px;
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
+}
+
+/* Dark/light switch, pushed to the far end of the header */
+.theme-toggle {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-dim);
+}
+
+/* ------------------------------------------------------- controls */
+
+button,
+.btn {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover,
+.btn:hover {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:disabled:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-faint);
+  padding: 2px 6px;
+}
+
+.btn-danger-ghost:hover {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.1);
+  border-color: transparent;
+}
+
+input,
+select {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input::placeholder {
+  color: var(--text-faint);
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+label input,
+label select {
+  margin-top: 4px;
+}
+
+/* A control inside a label fills the label -- in dialogs and side
+   panels, where a label is one row of a form. This used to be said
+   inline, style={{ width: "100%" }}, on a hundred and twelve controls,
+   and un-said on forty-two checkboxes with width: "auto" that no rule
+   had been widening for a long time.
+
+   :where() keeps the specificity at a single element, so any class a
+   control carries still wins. The wizard and the landing page are
+   pages rather than dialogs, lay their forms out differently, and are
+   deliberately outside this. */
+:where(.modal, .side-panel) label > :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  width: 100%;
+}
+
+/* The parenthetical after a label's own words: "(comma-separated IDs)". */
+.label-note {
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------ side panels */
+
+.side-panel {
+  background: var(--surface);
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.side-panel.left {
+  width: 170px;
+  border-right: 1px solid var(--border);
+}
+
+.side-panel.right {
+  width: 340px;
+  border-left: 1px solid var(--border);
+}
+
+.side-panel h3 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+}
+
+.side-panel h4 {
+  margin: 18px 0 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin: 4px 0 12px;
+}
+
+/* -------------------------------------------------------- palette */
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin: 8px 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  user-select: none;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.palette-item:hover {
+  border-color: var(--accent);
+  transform: translateX(2px);
+}
+
+.palette-item:active {
+  cursor: grabbing;
+}
+
+.role-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------ canvas UI */
+
+.canvas-wrap {
+  flex: 1;
+  position: relative;
+  background: var(--bg);
+}
+
+.canvas-toolbar {
+  position: absolute;
+  z-index: 10;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-translucent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(8px);
+}
+
+.canvas-toolbar .project-title {
+  font-weight: 600;
+  margin-right: 6px;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Which edition this is, at the far end of the canvas toolbar. */
+.edition-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Status and error messages in the corner of the canvas (see Toasts).
+   Replaces a single toolbar line that clipped long backend messages —
+   these wrap instead, so the whole message is readable. */
+.toast-stack {
+  position: absolute;
+  right: 12px;
+  /* clears the React Flow attribution in the same corner */
+  bottom: 30px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100% - 140px));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface-translucent);
+  border: 1px solid var(--border-strong);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: toast-in 0.15s ease-out;
+}
+
+.toast.error {
+  border-left-color: var(--danger);
+}
+
+.toast.info {
+  border-left-color: var(--ok);
+}
+
+/* The whole message, wrapped — never clipped */
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.toast-close {
+  flex-shrink: 0;
+  padding: 0 4px;
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.toast-close:hover {
+  background: transparent;
+  border: none;
+  color: var(--text);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* React Flow overrides to match the theme */
+/* Cables — straight icon-to-icon lines drawn by DeviceLink. The colour
+   lives here rather than inline so it follows the active theme. */
+.react-flow__edge-path.device-link {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.react-flow__edge:hover .react-flow__edge-path.device-link,
+.react-flow__edge-path.device-link.is-selected {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* A bundled cable: several cables the devices treat as one link. Drawn
+   heavier rather than differently coloured, because colour on a cable
+   already means link state. */
+.react-flow__edge-path.device-link.is-bundled {
+  stroke-width: 3;
+}
+
+.react-flow__edge:hover .react-flow__edge-path.device-link.is-bundled,
+.react-flow__edge-path.device-link.is-bundled.is-selected {
+  stroke-width: 3.5;
+}
+
+/* The state band near each end: shows that end's state and is the
+   handle you drag to move or remove it. Fixed length, so it no longer
+   stretches and shrinks whenever the cable is bent (see DeviceLink). */
+.device-link-end {
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.device-link-end:active {
+  cursor: grabbing;
+}
+
+/* Transparent but generous grab area over the coloured segment */
+.device-link-end-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+}
+
+.device-link-end-line {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.device-link-end:hover .device-link-end-line {
+  stroke-width: 6;
+}
+
+/* The stretch between the two state segments: drag it aside to bend the
+   cable around something, purely so a busy diagram stays readable. */
+.device-link-bendable {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: grab;
+}
+
+.device-link-bendable:active {
+  cursor: grabbing;
+}
+
+/* An existing bend: drag to move, double-click to take it out.
+   Deliberately a small DIAMOND and deliberately smaller than the round
+   port indicator on a device — the two used to be identical circles of
+   the same size and were constantly mistaken for one another. Shape is
+   what separates them, because colour is already taken by state. */
+.device-link-bend {
+  cursor: grab;
+}
+
+.device-link-bend:active {
+  cursor: grabbing;
+}
+
+/* Generous invisible square, so a 7px mark is still easy to grab */
+.device-link-bend-hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.device-link-bend-mark {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  opacity: 0.8;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.device-link-bend:hover .device-link-bend-mark {
+  stroke: var(--accent);
+  opacity: 1;
+}
+
+/* The cable while one of its ends is being dragged */
+.react-flow__edge-path.device-link.is-reconnecting {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+/* Port pair riding on the middle of a cable */
+.device-link-label {
+  position: absolute;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A cable that cannot plug into one of its ports (basic edition): said
+   on the label, with the reason on hover, so colour keeps meaning only
+   the state of each end. Labels ignore the pointer by default, which
+   would hide the reason; this one has to take it. */
+.device-link-label.is-misfit {
+  border-color: var(--danger);
+  color: var(--danger);
+  pointer-events: all;
+  cursor: help;
+}
+
+.react-flow__attribution {
+  background: transparent !important;
+  color: var(--text-faint) !important;
+}
+
+/* A finding that can be shown on the canvas. The ones about the project
+   as a whole (a duplicate VLAN id) have nowhere to point, so only the
+   locatable ones invite a click. */
+.finding.is-locatable {
+  cursor: pointer;
+}
+
+.finding.is-locatable:hover {
+  background: var(--surface-3);
+}
+
+.finding.is-locatable::after {
+  content: "show on canvas";
+  float: right;
+  color: var(--text-faint);
+  font-size: 10px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.finding.is-locatable:hover::after {
+  opacity: 1;
+}
+
+/* ----------------------------------------------------- hardening */
+
+.hardening-heading {
+  margin: 16px 0 4px;
+  color: var(--text-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* One server or user per row: fields sized to their content, remove
+   button pushed to the end. */
+.aaa-server,
+.snmp-user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.aaa-server input,
+.snmp-user input {
+  flex: 1;
+  min-width: 0;
+}
+
+.aaa-server select,
+.snmp-user select {
+  flex-shrink: 0;
+}
+
+.aaa-server .btn-danger-ghost,
+.snmp-user .btn-danger-ghost {
+  flex-shrink: 0;
+}
+
+/* --------------------------------------- routed VLAN interfaces */
+
+.svi-entry {
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.svi-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.svi-head strong {
+  font-size: 12px;
+}
+
+/* Pushes the remove button to the far end without a spacer element */
+.svi-head .btn-danger-ghost {
+  margin-left: auto;
+}
+
+.svi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+/* A checkbox and its wording on one line, aligned on the box */
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+/* ----------------------------------------------- link aggregation */
+
+/* Member ports, as many per row as fit. A bundle of eight on a 48-port
+   switch should not become a column eight screens long. */
+.lag-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px 10px;
+  margin-bottom: 4px;
+}
+
+/* ------------------------------------------- hardware catalogue */
+
+.chassis-search {
+  font-family: var(--font-mono);
+  /* Full width by class and not by position: the picker sits inside a
+     label in the Physical tab and outside one in the model prompt. */
+  width: 100%;
+}
+
+/* The search results sit under the field rather than floating over it:
+   the dialog already scrolls, and a dropdown that escapes its container
+   is a fight with stacking contexts for no gain. */
+.chassis-results {
+  margin-top: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.chassis-result {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 10px;
+  width: 100%;
+  padding: 7px 10px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.chassis-result:last-child {
+  border-bottom: none;
+}
+
+.chassis-result:hover {
+  background: var(--surface-3, rgba(127, 127, 127, 0.12));
+}
+
+.chassis-result-name {
+  grid-column: 1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chassis-result .hint {
+  grid-column: 1;
+  font-size: 11px;
+}
+
+/* Where the entry came from, said on the row rather than in a legend */
+.chassis-badge {
+  /* Both explicit: auto-placement put the badge in the first column and
+     pushed the model name over to the second, which read backwards. */
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+}
+
+.chassis-badge.is-curated {
+  color: var(--ok, #4ade80);
+  border-color: currentColor;
+}
+
+.chassis-provenance {
+  border-left: 2px solid var(--warn, #fbbf24);
+  padding-left: 8px;
+}
+
+/* ------------------------------ catalogue checked by a device */
+
+/* A device is the only thing that can verify a catalogue entry, so when
+   one has an opinion it gets said plainly rather than tucked into a
+   line of hint text. */
+.catalogue-check {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  background: var(--surface-2);
+}
+
+.catalogue-check.is-confirmed {
+  border-left-color: var(--ok, #4ade80);
+}
+
+.catalogue-check.is-contradicted {
+  border-left-color: var(--danger, #f87171);
+}
+
+.catalogue-check.is-unknown-model {
+  border-left-color: var(--warn, #fbbf24);
+}
+
+.catalogue-check p {
+  margin: 4px 0;
+}
+
+/* ------------------------------------------ spine-leaf wizard */
+
+.fabric-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 720px;
+  margin-top: 16px;
+}
+
+.fabric-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 14px;
+}
+
+/* What the form will build, said while it is being filled in: nothing
+   about the result should be a surprise. */
+.fabric-summary {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------- history */
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-diff {
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.history-diff h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+
+.history-change {
+  margin-bottom: 10px;
+}
+
+.history-change h5 {
+  margin: 0 0 3px;
+  color: var(--text-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.history-change ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+.history-device {
+  margin-bottom: 6px;
+}
+
+.history-device ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* A file input dressed as a button; the input itself stays hidden */
+label.btn {
+  cursor: pointer;
+}
+
+/* --------------------------------------------------- connectivity */
+
+/* Password field with its reveal button sitting inside the same row */
+.credentials-password {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+
+/* The field takes what the reveal button leaves. It is one level too
+   deep for the label rule above, hence its own line. */
+.credentials-password input {
+  width: 100%;
+}
+
+.credentials-reveal {
+  flex-shrink: 0;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+/* What a long connectivity run is currently doing. Sits in the toolbar
+   so it is visible without being in the way: the run is meant to be
+   left alone, but a run with no sign of life looks like a hang. */
+.connectivity-busy {
+  padding: 3px 9px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* --- unified diff of intended vs. running configuration --- */
+
+.config-diff {
+  max-height: 420px;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.diff-line {
+  display: block;
+}
+
+/* Green is "the design wants this", red is "the device has this and the
+   design does not" — the same two colours the canvas already uses for
+   in-sync and unreachable, so the reading carries over. */
+.diff-line.added {
+  color: var(--status-active);
+  background: rgba(74, 222, 128, 0.08);
+}
+
+.diff-line.removed {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.diff-line.hunk {
+  color: var(--accent);
+}
+
+.diff-line.file {
+  color: var(--text-faint);
+}
+
+.diff-line.context {
+  color: var(--text-dim);
+}
+
+.diff-key {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.diff-key.added {
+  color: var(--status-active);
+  background: rgba(74, 222, 128, 0.14);
+}
+
+.diff-key.removed {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.14);
+}
+
+/* A finding row that is good news rather than bad */
+.finding.ok-finding {
+  border-left-color: var(--ok);
+}
+
+/* --- device facts --- */
+
+.facts-view .facts-label {
+  width: 150px;
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------- device window tabs */
+
+/* Settings / Physical, the way Packet Tracer splits a device window */
+.dialog-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dialog-tabs button {
+  padding: 7px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dialog-tabs button:hover {
+  background: var(--surface-2);
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text);
+}
+
+.dialog-tabs button.is-active,
+.dialog-tabs button.is-active:hover {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+/* ------------------------------------------------- physical view */
+
+.physical-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* The chassis drawn as a box with its slots along the front */
+.chassis {
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.chassis-face {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.chassis-name {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.chassis-onboard {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.chassis-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chassis-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.chassis-slot.is-filled {
+  border-color: var(--accent);
+}
+
+.chassis-slot.is-open {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.chassis-slot-label {
+  min-width: 118px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.chassis-slot-module {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.chassis-slot-eject {
+  padding: 0 6px;
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.chassis-slot-eject:hover {
+  background: rgba(248, 113, 113, 0.14);
+  border: none;
+  color: var(--danger);
+}
+
+/* An empty bay reads as empty: dashed, muted, and obviously clickable */
+.chassis-slot-empty {
+  flex: 1;
+  padding: 4px 8px;
+  background: transparent;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-faint);
+  font-size: 11px;
+  text-align: left;
+}
+
+.module-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.module-tray h4 {
+  margin: 0 0 2px;
+  color: var(--text-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.module-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.module-option:hover {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+.module-option strong {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.module-option span {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* ------------------------------------------------------- report */
+
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report h4 {
+  margin: 14px 0 4px;
+  font-size: 12px;
+}
+
+.report h5 {
+  margin: 8px 0 2px;
+  color: var(--text-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.report-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The quantity is what the eye goes to first in a bill of materials */
+.report-qty {
+  width: 46px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-align: right;
+}
+
+.report-group {
+  margin-bottom: 6px;
+}
+
+.report-notes {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* A device that is out of service is still listed, but recedes */
+.data-table tr.is-dim td {
+  opacity: 0.55;
+}
+
+/* --------------------------------------------- canvas annotations */
+
+/* A zone: a coloured rectangle marking an OSPF area, a VLAN's floor, a
+   DMZ. Drawn behind the diagram and, crucially, mostly transparent to
+   the pointer -- see ShapeNode for why that matters. */
+/* React Flow writes `pointer-events: all` inline on every node element,
+   so switching the zone's own div off is not enough -- the wrapper would
+   still swallow every click in the zone's interior. Same fix as for
+   device nodes: turn the wrapper off with !important, then turn the
+   parts that SHOULD be grabbable back on. A child set to `auto` still
+   receives events when its parent is `none`. */
+.react-flow__node.react-flow__node-shape {
+  pointer-events: none !important;
+}
+
+.shape-node {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-radius: var(--radius);
+  /* The inside lets clicks through to the cables and devices drawn on
+     top of it; the border below takes them back. */
+  pointer-events: none;
+}
+
+/* Resize handles live inside the wrapper too, so they need it back */
+.react-flow__node-shape .react-flow__resize-control {
+  pointer-events: auto;
+}
+
+/* The grabbable border: four strips with a hole between them.
+   NOT one bordered box -- a transparent background still answers hit
+   tests, so a single box would have been an invisible lid over the
+   whole zone, which is exactly the problem this avoids. */
+.shape-node-edge {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.shape-node-edge.top {
+  left: 0;
+  right: 0;
+  top: -7px;
+  height: 14px;
+}
+
+.shape-node-edge.bottom {
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 14px;
+}
+
+.shape-node-edge.left {
+  top: 0;
+  bottom: 0;
+  left: -7px;
+  width: 14px;
+}
+
+.shape-node-edge.right {
+  top: 0;
+  bottom: 0;
+  right: -7px;
+  width: 14px;
+}
+
+/* Once selected, the whole zone can be dragged from anywhere inside */
+.shape-node.is-selected {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+/* The title tab: always on top, always clickable, so there is a
+   dependable place to grab a zone that is full of devices. */
+.shape-node-tab {
+  position: absolute;
+  top: -11px;
+  left: 10px;
+  max-width: calc(100% - 20px);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.shape-node-tab-input {
+  width: 110px;
+  padding: 0 2px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 3px;
+  color: #111827;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* A sticky note. Small and meant to be read, so unlike a zone its whole
+   surface is grabbable. */
+.note-node {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border-radius: 3px;
+  /* The lifted corner of a real sticky note */
+  box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.note-node.is-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.note-node-text {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-node-empty {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.note-node-input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Resize handles, shared by zones and notes */
+.shape-node-resize-line {
+  border-color: var(--accent);
+}
+
+.shape-node-resize-handle {
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: 2px;
+}
+
+/* --- annotation swatches in the palette --- */
+
+.annotation-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 2px;
+}
+
+.annotation-swatch {
+  width: 26px;
+  height: 18px;
+  border: 2px solid;
+  border-radius: 4px;
+  cursor: grab;
+  flex-shrink: 0;
+}
+
+.annotation-swatch.is-note {
+  width: 18px;
+  border: none;
+  border-radius: 2px;
+  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.annotation-swatch:active {
+  cursor: grabbing;
+}
+
+.annotation-swatch-name {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+/* ------------------------------------------------- right-click menu */
+
+/* The menu for the canvas, a device or a cable (see ContextMenu).
+   Fixed positioning, because it is placed from the click's client
+   coordinates and must ignore any scrolling underneath it. */
+.context-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 190px;
+  padding: 4px;
+  /* Solid, not translucent like the toolbars: a menu is read while it
+     covers the diagram, and device icons showing through it made the
+     labels hard to make out. */
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  animation: context-menu-in 0.1s ease-out;
+}
+
+/* A submenu is positioned against its row, not against the viewport */
+.context-menu-sub {
+  position: absolute;
+  top: -4px;
+  left: 100%;
+  margin-left: 2px;
+}
+
+.context-menu-row {
+  position: relative;
+}
+
+.context-menu-heading {
+  padding: 5px 9px 6px;
+  color: var(--text-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.context-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+/* Reset the global button look: menu rows are full-width text rows */
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 9px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.context-menu-item:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border: none;
+  color: var(--text);
+}
+
+.context-menu-item:disabled {
+  color: var(--text-faint);
+  background: transparent;
+}
+
+.context-menu-item.is-danger {
+  color: var(--danger);
+}
+
+.context-menu-item.is-danger:hover:not(:disabled) {
+  background: rgba(248, 113, 113, 0.14);
+  color: var(--danger);
+}
+
+.context-menu-label {
+  flex: 1;
+}
+
+.context-menu-hint {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.context-menu-arrow {
+  color: var(--text-faint);
+  font-size: 14px;
+  line-height: 1;
+}
+
+@keyframes context-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The selection box drawn by a left drag on empty canvas */
+.react-flow__selection {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+}
+
+/* --------------------------------------------------------- tables */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table th {
+  text-align: left;
+  color: var(--text-faint);
+  font-weight: 500;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.data-table td:first-child {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.data-table select {
+  padding: 3px 6px;
+  font-size: 12px;
+  max-width: 120px;
+}
+
+/* A port's shutdown / no shutdown switch, in its row of the port table
+   (PortStateSwitch). Green and red are the cable end's colours, so the
+   switch and the canvas agree on what a port's state looks like. */
+.port-state,
+.port-state:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.port-state-track {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--link-down);
+  transition: background 0.15s;
+}
+
+.port-state-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s;
+}
+
+.port-state.is-on .port-state-track {
+  background: var(--link-up);
+}
+
+.port-state.is-on .port-state-knob {
+  transform: translateX(14px);
+}
+
+.port-state:hover .port-state-track {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.port-state:focus-visible {
+  outline: none;
+}
+
+.port-state:focus-visible .port-state-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A shut port recedes, all but the switch that brings it back. */
+.data-table tr.is-shut td:not(.port-state-cell) {
+  opacity: 0.5;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* ---------------------------------------------------- item lists */
+
+.item-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+
+.item-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  margin: 4px 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.item-list .item-sub {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.inline-form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.inline-form input {
+  min-width: 0;
+  flex: 1;
+}
+
+/* ---------------------------------------------------------- modal */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 8, 16, 0.7);
+  backdrop-filter: blur(3px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  width: min(780px, 92vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 18px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+details.config-entry {
+  margin: 8px 0;
+}
+
+details.config-entry summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.finding {
+  padding: 6px 10px;
+  margin: 6px 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+
+.finding .rule-tag {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin-left: 6px;
+}
+
+.finding.error {
+  border-left: 3px solid var(--danger);
+}
+
+.finding.warning {
+  border-left: 3px solid var(--warning);
+}
+
+/* ---------------------------------------------------- landing page */
+
+.container {
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.page-title {
+  font-size: 26px;
+  margin: 0 0 4px;
+}
+
+.page-subtitle {
+  color: var(--text-dim);
+  margin: 0 0 28px;
+}
+
+.create-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.create-form input {
+  flex: 1;
+  max-width: 380px;
+  padding: 10px 14px;
+}
+
+.project-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 14px;
+}
+
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.project-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.project-card .card-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.project-card .card-meta {
+  color: var(--text-faint);
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ------------------------------------------------------ scrollbars */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border-radius: 6px;
+  border: 2px solid var(--surface);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* --- Canvas device nodes -------------------------------------------- */
+
+/* The device IS its icon.
+ *
+ * The node box also spans the hostname and role labels underneath, and
+ * the node layer sits above the edge layer — so leaving that whole box
+ * clickable meant the empty space around the labels swallowed clicks
+ * meant for a cable running past. Hit testing is therefore switched off
+ * for the box and switched back on for the icon alone; events raised on
+ * the icon still bubble to React Flow's node wrapper, so dragging and
+ * selecting keep working, just only from the device itself.
+ */
+/* React Flow writes `pointer-events: all` inline on every node element,
+   so !important is the only way to switch the box off. */
+.react-flow__node.react-flow__node-device {
+  pointer-events: none !important;
+}
+
+.device-node-figure {
+  pointer-events: auto;
+}
+
+/* No card, no frame: the device shape itself is the node. Only the icon
+   and its labels sit on the canvas. */
+.device-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 96px;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font-family: var(--font);
+}
+
+/* Anchors the vendor badge to the icon rather than to a card, and
+   carries the selection ring. */
+.device-node-figure {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  transition: box-shadow 0.15s;
+}
+
+.device-node.is-selected .device-node-figure {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft);
+}
+
+/* The icon is a transparent PNG used as a mask, so background-color
+   (set inline from the device status) is what actually paints it.
+   Because the status colours are theme variables, the icon is light on
+   the dark theme and dark on the light theme automatically. */
+.device-node-icon {
+  width: 46px;
+  height: 46px;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.device-node-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.device-node-role {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+/* Vendor badge: letter, not color — C = Cisco, H = Huawei, J = Juniper */
+.device-node-vendor {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+/* The port indicator — one dot on the icon.
+ *
+ * Clicking it asks which port to start from and begins a cable; dragging
+ * out of it does the same.
+ *
+ * It sits at the TOP of the icon, just inside it. Two reasons: the icon
+ * body is the drag handle for moving the device, so an indicator on the
+ * bottom edge competed with that gesture and could not be reached; and
+ * React Flow centres handles on the element border, which put it on top
+ * of the cable's own grab zone — and since the node layer sits above the
+ * edge layer, that swallowed the click.
+ */
+.device-node-figure .device-node-port {
+  width: 12px;
+  height: 12px;
+  top: 5px;
+  left: 26px;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--border-strong);
+  border: 2px solid var(--surface);
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s, transform 0.15s;
+}
+
+.device-node:hover .device-node-figure .device-node-port {
+  opacity: 1;
+}
+
+/* Stays lit while this device is the start of a half-drawn cable */
+.device-node-figure .device-node-port.is-active,
+.device-node-figure .device-node-port:hover {
+  background: var(--accent);
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.3);
+}
+
+.palette-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  background-color: var(--text-dim);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.palette-item:hover .palette-icon {
+  background-color: var(--accent-hover);
+}
+
+/* Status legend in the canvas toolbar */
+.status-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 10px;
+  margin-left: 2px;
+  border-left: 1px solid var(--border);
+}
+
+.status-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* --- Custom CLI editor + its checks --------------------------------- */
+
+.cli-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  resize: vertical;
+}
+
+.cli-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.cli-summary {
+  margin: 6px 0 2px;
+}
+
+/* --- completion: what could come next ------------------------------- */
+
+.cli-completion-hint {
+  margin: 6px 0 0;
+}
+
+.cli-completion-hint kbd,
+.cli-completions kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+}
+
+.cli-completions {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.cli-completions-head {
+  margin: 0 0 6px;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.cli-completions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  /* Long lists are browsed, not scrolled past: the box below holds the
+     findings, and pushing them off screen would hide the thing the
+     user actually needs to read. */
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.cli-completion {
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  color: var(--text);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cli-completion:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cli-finding {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 12px;
+}
+
+.cli-finding.error {
+  border-left-color: var(--danger);
+}
+
+.cli-finding.warning {
+  border-left-color: var(--warning);
+}
+
+.cli-finding-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cli-finding-line {
+  flex-shrink: 0;
+  color: var(--text-faint);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cli-finding-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.cli-finding-message {
+  margin: 4px 0;
+  color: var(--text-dim);
+}
+
+.cli-finding-message code {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+/* The "not a known command" confirmation */
+.cli-trust {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.cli-trust-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.cli-trust-label input {
+  width: auto;
+  margin: 0;
+}
+
+.cli-trusted-list {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.cli-trusted-list summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.cli-trusted-list code {
+  font-family: var(--font-mono);
+}
+
+/* --- Capture import (review screen) -------------------------------- */
+
+.import-summary {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0 8px;
+}
+
+.import-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.import-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.import-stat-label {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.import-notes {
+  margin: 12px 0;
+}
+
+.import-section-title {
+  margin: 22px 0 4px;
+  font-size: 15px;
+}
+
+.import-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0 40px;
+}
+
+.row-excluded {
+  opacity: 0.4;
+}
+
+.confidence-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.confidence-high {
+  background: rgba(74, 222, 128, 0.16);
+  color: var(--ok);
+}
+
+.confidence-medium {
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--warning);
+}
+
+.confidence-low {
+  background: rgba(248, 113, 113, 0.16);
+  color: var(--danger);
+}
+
+.evidence-list {
+  margin: 6px 0 4px;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.evidence-list li {
+  margin: 3px 0;
+}
+
+.evidence-list .rule-tag {
+  display: inline-block;
+  min-width: 44px;
+  margin-right: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: center;
+}

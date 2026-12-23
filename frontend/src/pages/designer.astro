@@ -1,0 +1,12 @@
+---
+// Designer page: hosts the interactive network canvas island.
+// The project id comes from the ?project= query parameter, read
+// client-side by the canvas (a static Astro build has no server
+// params, so a dynamic route would require getStaticPaths).
+import Layout from "../layouts/Layout.astro";
+import NetworkCanvas from "../components/NetworkCanvas";
+---
+
+<Layout title="Designer">
+  <NetworkCanvas client:only="react" />
+</Layout>
