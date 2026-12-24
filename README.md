@@ -1,4 +1,4 @@
-# NetEngineer - basic edition
+# NetEngineer
 
 What it has:
 
