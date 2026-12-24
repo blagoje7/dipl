@@ -947,7 +947,7 @@
         "y": -30.0,
         "width": 500.0,
         "height": 810.0,
-        "label": "Namerne greške (za Validate)",
+        "label": "Namerne greske (za Validate)",
         "text": null,
         "stroke": "#ef4444",
         "fill": "#ef4444",
@@ -961,7 +961,7 @@
         "width": 250.0,
         "height": 135.0,
         "label": null,
-        "text": "DEMO OSNOVNE VERZIJE\nMreža male firme: provajder, ivica (R1, FW1), jezgro sa serverom i dva sprata. Svaka funkcija osnovne verzije je upotrebljena bar jednom.",
+        "text": "DEMO \nMreza male firme: provajder, ivica (R1, FW1), jezgro sa serverom i dva sprata. Svaka funkcija za sada je upotrebljena bar jednom.",
         "stroke": "#f59e0b",
         "fill": "#f59e0b",
         "fill_opacity": 0.15
@@ -974,7 +974,7 @@
         "width": 250.0,
         "height": 240.0,
         "label": null,
-        "text": "KABLOVI\n• serijski: ISP-R – R1\n• ukršteni: R1 – FW1 (dva uređaja iste vrste)\n• optički 1G: FW1 – CORE1, CORE1 – ACC2\n• optički 10G: CORE1 – ACC1\n• optički 40G: CORE1 – SRV1\n• ravni: svičevi – računari\nDesni klik na kabl → Cable type nudi samo kablove koji odgovaraju portovima.",
+        "text": "KABLOVI\n• serijski: ISP-R – R1\n• ukrsteni: R1 – FW1 (dva uredjaja iste vrste)\n• opticki 1G: FW1 – CORE1, CORE1 – ACC2\n• opticki 10G: CORE1 – ACC1\n• opticki 40G: CORE1 – SRV1\n• ravni: svicevi – racunari\nDesni klik na kabl → Cable type nudi samo kablove koji odgovaraju portovima.",
         "stroke": "#f59e0b",
         "fill": "#f59e0b",
         "fill_opacity": 0.15
@@ -987,7 +987,7 @@
         "width": 250.0,
         "height": 150.0,
         "label": null,
-        "text": "PODEŠAVANJA\nKlik na R1, FW1 ili CORE1: adrese na portovima (IPv4 i IPv6), loopback-ovi, podrazumevana i statičke rute.\nISP-R je Juniper, CORE1 Huawei, ostali Cisco: imena portova prate proizvođača.",
+        "text": "PODESAVANJA\nKlik na R1, FW1 ili CORE1: adrese na portovima (IPv4 i IPv6), loopback-ovi, podrazumevana i staticke rute.\nISP-R je Juniper, CORE1 Huawei, ostali Cisco: imena portova prate proizvodjaca.",
         "stroke": "#f59e0b",
         "fill": "#f59e0b",
         "fill_opacity": 0.15
@@ -1000,7 +1000,7 @@
         "width": 250.0,
         "height": 150.0,
         "label": null,
-        "text": "STANJE KABLOVA\nCrveni kraj: port Gi0/3 na ACC1 je isključen (PRN1).\nŽuti kraj: PC4 je van upotrebe.\nKabl CORE1 – ACC2 je savijen: pregib se pomera prevlačenjem, a dupli klik ga uklanja.",
+        "text": "STANJE KABLOVA\nCrveni kraj: port Gi0/3 na ACC1 je iskljucen (PRN1).\nZuti kraj: PC4 je van upotrebe.\nKabl CORE1 – ACC2 je savijen: pregib se pomera prevlacenjem, a dupli klik ga uklanja.",
         "stroke": "#f59e0b",
         "fill": "#f59e0b",
         "fill_opacity": 0.15
@@ -1013,7 +1013,7 @@
         "width": 250.0,
         "height": 120.0,
         "label": null,
-        "text": "PROVERA (Validate)\nIspravan deo mreže ne daje nijedan nalaz. Svih 12 nalaza dolazi iz crvene zone desno, gde je svaka greška napravljena namerno.",
+        "text": "PROVERA (Validate)\nIspravan deo mreze ne daje nijedan nalaz. Svih 12 nalaza dolazi iz crvene zone desno, gde je svaka greska napravljena namerno.",
         "stroke": "#f59e0b",
         "fill": "#f59e0b",
         "fill_opacity": 0.15
@@ -1026,7 +1026,7 @@
         "width": 440.0,
         "height": 225.0,
         "label": null,
-        "text": "NAMERNE GREŠKE — Validate prijavljuje svih 12:\n• LAB-SW1 – LAB-PC1: bakarni kabl u optičkom portu (⚠ na kablu)\n• LAB-SW1 – LAB-SW2: ravni kabl između dva sviča bez auto-MDIX\n• LAB-SW2 – LAB-R2: port od 100 Mbit/s na portu od 1 Gbit/s\n• LAB-R1 – LAB-R2: IPv6 samo na jednom kraju\n• LAB-R1: adresa 10.0.0.1 već postoji na R1, neispravna adresa, IPv4 adresa u IPv6 polju, loopback sa maskom /24\n• LAB-R2: loopback bez adrese, port sa Juniper imenom na Cisco uređaju\n• SRV1 u ovoj zoni: ime se ponavlja, a uređaj nije povezan",
+        "text": "NAMERNE GRESKE — Validate prijavljuje svih 12:\n• LAB-SW1 – LAB-PC1: bakarni kabl u optickom portu (⚠ na kablu)\n• LAB-SW1 – LAB-SW2: ravni kabl između dva svica bez auto-MDIX\n• LAB-SW2 – LAB-R2: port od 100 Mbit/s na portu od 1 Gbit/s\n• LAB-R1 – LAB-R2: IPv6 samo na jednom kraju\n• LAB-R1: adresa 10.0.0.1 vec postoji na R1, neispravna adresa, IPv4 adresa u IPv6 polju, loopback sa maskom /24\n• LAB-R2: loopback bez adrese, port sa Juniper imenom na Cisco uredjaju\n• SRV1 u ovoj zoni: ime se ponavlja, a uredjaj nije povezan",
         "stroke": "#ef4444",
         "fill": "#ef4444",
         "fill_opacity": 0.15

@@ -31,3 +31,7 @@ What it has:
   - duplicate hostnames and port names from the wrong dialect.
 - Zones and sticky notes on the canvas, undo and redo, light and dark
   theme.
+
+
+How to start it:
+  - 
